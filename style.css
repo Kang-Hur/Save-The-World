@@ -1,0 +1,449 @@
+/* =============================================================
+   AEGIS · DISASTER LOGISTICS COMMAND CENTER
+   Dark / neon-cyan / magenta tactical aesthetic
+   ============================================================= */
+
+:root {
+  --black:        #04060a;
+  --panel-bg:     rgba(10, 16, 24, 0.72);
+  --panel-edge:   rgba(0, 245, 255, 0.22);
+  --cyan:         #00f5ff;
+  --cyan-dim:     #0aa6b0;
+  --magenta:      #ff2bd6;
+  --magenta-dim:  #b81f9c;
+  --amber:        #ffb347;
+  --text:         #cfe9ef;
+  --text-dim:     #5d7682;
+  --cell:         #0a1018;
+  --cell-edge:    rgba(0, 245, 255, 0.10);
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono:    'Share Tech Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+/* ---- ambient background layers ---- */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 35%, transparent 85%);
+}
+.scanlines {
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.18) 3px 4px);
+  mix-blend-mode: overlay;
+}
+
+/* ---- layout shell ---- */
+.command-center {
+  position: relative; z-index: 1;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+/* shared panel chrome */
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 22px rgba(0,245,255,0.06),
+    inset 0 0 30px rgba(0,245,255,0.03);
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cell-edge);
+}
+.panel-header h2 {
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 700; letter-spacing: 3px;
+  color: var(--cyan);
+  text-shadow: 0 0 12px rgba(0,245,255,0.55);
+}
+.panel-tag {
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--text-dim);
+  border: 1px solid var(--cell-edge);
+  padding: 2px 7px; border-radius: 3px;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  color: var(--magenta);
+  font-size: 20px;
+  text-shadow: 0 0 14px var(--magenta);
+}
+.brand-text {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 18px; letter-spacing: 4px;
+  color: var(--text);
+}
+.brand-text em {
+  font-style: normal; color: var(--cyan);
+  text-shadow: 0 0 12px rgba(0,245,255,0.5);
+}
+.topbar-status {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: 2px; color: var(--text-dim);
+}
+.topbar-status .divider { color: var(--cyan-dim); }
+#clock { color: var(--cyan); }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+/* ===== STAGE (map + hud) ===== */
+.stage {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* ----- TACTICAL MAP ----- */
+.tactical-map {
+  flex: 1;
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.map-frame {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at center, rgba(0,245,255,0.05), transparent 70%),
+    #02040799;
+  margin: 12px;
+  border-radius: 5px;
+  border: 1px solid var(--panel-edge);
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,0.9),
+    0 0 30px rgba(0,245,255,0.10);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  gap: 0;                       /* tight matrix — no gaps over the map */
+  width: min(100%, 60vh);
+  aspect-ratio: 1 / 1;
+
+  /* THE SATELLITE CANVAS — a dark-mode aerial of the district.
+     Swap this URL for your own Changi/Tampines satellite tile. */
+  background-image:
+    linear-gradient(rgba(2,6,12,0.35), rgba(2,6,12,0.35)),
+    url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800&h=800&fit=crop');
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 60px rgba(0,0,0,0.85),
+    0 0 30px rgba(0,245,255,0.12);
+}
+
+/* base cell — an INVISIBLE interactive tile over the satellite map.
+   Transparent with only a hairline grid guide; clicks still register. */
+.cell {
+  position: relative;
+  background: transparent;
+  border: 1px solid rgba(0, 245, 255, 0.07);
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease,
+              transform 0.08s ease;
+}
+.cell:hover {
+  background: rgba(0, 245, 255, 0.12);
+  box-shadow: inset 0 0 12px rgba(0,245,255,0.35);
+  z-index: 2;
+}
+
+/* terrain classes — fully transparent so the satellite image
+   beneath shows through completely. They carry no color now;
+   terrain only affects pathfinding cost, not appearance. */
+.cell.t-expressway,
+.cell.t-residential,
+.cell.t-airport,
+.cell.t-hospital,
+.cell.t-depot { background: transparent; }
+
+/* blocked obstacle — semi-transparent glowing magenta over the map */
+.cell.blocked {
+  background: rgba(255, 43, 214, 0.6);
+  border: 2px solid var(--magenta);
+  box-shadow:
+    0 0 16px var(--magenta),
+    inset 0 0 12px rgba(255,255,255,0.35);
+  animation: blockPop 0.25s ease;
+}
+@keyframes blockPop {
+  from { transform: scale(0.6); }
+  to   { transform: scale(1); }
+}
+
+/* flooded — semi-transparent deep blue, like water over real terrain */
+.cell.flooded {
+  background: rgba(10, 61, 82, 0.7);
+  border: 1px solid rgba(0, 245, 255, 0.4);
+  box-shadow: inset 0 0 14px rgba(0,245,255,0.4);
+}
+.cell.flooded::after {
+  content: "≋";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cyan); font-size: 0.7em; opacity: 0.75;
+}
+
+/* ACTIVE ROUTE — the Dijkstra supply corridor.
+   Brilliant cyan glow that "paints" the physical roads on the
+   satellite map beneath while staving off the rest of the grid. */
+.cell.activeRoute {
+  background: rgba(0, 245, 255, 0.78);
+  border: 1px solid #eafdff;
+  box-shadow:
+    0 0 22px var(--cyan),
+    0 0 38px rgba(0,245,255,0.85),
+    inset 0 0 14px rgba(255,255,255,0.7);
+  z-index: 3;
+  animation: routePulse 1.4s ease-in-out infinite;
+}
+@keyframes routePulse {
+  0%, 100% {
+    box-shadow:
+      0 0 22px var(--cyan),
+      0 0 38px rgba(0,245,255,0.85),
+      inset 0 0 14px rgba(255,255,255,0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 30px var(--cyan),
+      0 0 54px rgba(0,245,255,1),
+      inset 0 0 18px rgba(255,255,255,0.95);
+  }
+}
+/* route hides the flood glyph but keeps endpoint glyphs readable */
+.cell.activeRoute.flooded::after { content: ""; }
+.cell.activeRoute.endpoint-airport,
+.cell.activeRoute.endpoint-hospital,
+.cell.activeRoute.endpointDepot {
+  background: rgba(0, 245, 255, 0.78);
+}
+
+/* ENDPOINT: Changi Airport (top-left) */
+.cell.endpoint-airport {
+  background: radial-gradient(circle, #073b44, #021419);
+  border: 2px solid var(--cyan);
+  box-shadow:
+    0 0 18px var(--cyan),
+    inset 0 0 14px rgba(0,245,255,0.55);
+}
+.cell.endpoint-airport::after {
+  content: "✈";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #eafdff; font-size: 0.95em;
+  text-shadow: 0 0 8px var(--cyan);
+}
+
+/* ENDPOINT: Changi General Hospital (bottom-right) */
+.cell.endpoint-hospital {
+  background: radial-gradient(circle, #4a0a3e, #1a0314);
+  border: 2px solid var(--magenta);
+  box-shadow:
+    0 0 18px var(--magenta),
+    inset 0 0 14px rgba(255,43,214,0.55);
+}
+.cell.endpoint-hospital::after {
+  content: "✚";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #ffe9fb; font-size: 1em;
+  text-shadow: 0 0 8px var(--magenta);
+}
+
+/* ENDPOINT: Supply Depot (mandatory waypoint, x=5 y=4) */
+.cell.endpointDepot {
+  background: radial-gradient(circle, #5a3a06, #1c1102);
+  border: 2px solid var(--amber);
+  box-shadow:
+    0 0 18px var(--amber),
+    inset 0 0 14px rgba(255,179,71,0.55);
+}
+.cell.endpointDepot::after {
+  content: "▣";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff3dd; font-size: 1em;
+  text-shadow: 0 0 8px var(--amber);
+}
+
+/* endpoints ignore blocked styling */
+.cell.endpoint-airport.blocked,
+.cell.endpointDepot.blocked,
+.cell.endpoint-hospital.blocked { animation: none; }
+
+/* map legend */
+.map-legend {
+  display: flex; gap: 18px; flex-wrap: wrap;
+  padding: 0 14px 12px;
+  font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim);
+}
+.map-legend span { display: flex; align-items: center; gap: 6px; }
+.lg { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.lg-air   { background: #073b44; border: 1px solid var(--cyan); }
+.lg-depot { background: #5a3a06; border: 1px solid var(--amber); }
+.lg-hosp  { background: #4a0a3e; border: 1px solid var(--magenta); }
+.lg-block { background: var(--magenta); }
+.lg-flood { background: #0a3d52; border: 1px solid var(--cyan-dim); }
+
+/* ----- COMMANDER HUD ----- */
+.hud {
+  width: 290px;
+  flex-shrink: 0;
+  display: flex; flex-direction: column;
+  background: rgba(8, 14, 22, 0.55);
+}
+.hud-readout {
+  margin: 12px;
+  padding: 14px;
+  border: 1px solid var(--cell-edge);
+  border-radius: 5px;
+  background: rgba(0,245,255,0.03);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.hud-readout.small {
+  margin: 0 12px 8px;
+  padding: 9px 12px;
+  flex-direction: row; align-items: center; justify-content: space-between;
+}
+.hud-label {
+  font-size: 10px; letter-spacing: 2px; color: var(--text-dim);
+}
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 700;
+  color: var(--cyan);
+  text-shadow: 0 0 14px rgba(0,245,255,0.5);
+}
+.hud-readout.small .hud-value { font-size: 15px; }
+
+/* error state — shown when the hospital is unreachable */
+.hud-value.hud-error {
+  color: var(--magenta);
+  font-size: 18px;
+  text-shadow: 0 0 14px var(--magenta);
+  animation: pulse 1s ease-in-out infinite;
+}
+.hud-divider {
+  height: 1px; margin: 6px 14px 10px;
+  background: linear-gradient(90deg, transparent, var(--panel-edge), transparent);
+}
+.hud-footer {
+  margin-top: auto;
+  padding: 14px;
+  border-top: 1px solid var(--cell-edge);
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--magenta);
+  text-align: center;
+}
+.hud-footer p { animation: pulse 2.4s ease-in-out infinite; }
+
+/* CLIMATE WARNING — flashing red alert while the monsoon rises */
+.hud-footer p.climate-warning {
+  color: #ff3b3b;
+  font-weight: 700;
+  text-shadow: 0 0 12px #ff3b3b;
+  animation: climateFlash 0.7s steps(1) infinite;
+}
+@keyframes climateFlash {
+  0%, 100% {
+    color: #ff3b3b;
+    text-shadow: 0 0 14px #ff3b3b, 0 0 24px rgba(255,59,59,0.7);
+  }
+  50% {
+    color: #5a1414;
+    text-shadow: none;
+  }
+}
+
+/* ===== CRISIS CONSOLE ===== */
+.crisis-console {
+  display: flex; align-items: center; gap: 22px;
+  padding: 14px 20px;
+}
+.console-label {
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 700; letter-spacing: 3px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.console-buttons {
+  display: flex; gap: 16px; flex: 1;
+}
+.crisis-btn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 700; letter-spacing: 2px;
+  background: rgba(0,0,0,0.4);
+  color: var(--text);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-glyph { font-size: 16px; }
+
+.btn-flood     { color: var(--cyan); }
+.btn-collision { color: var(--amber); }
+.btn-clear     { color: var(--magenta); }
+
+.crisis-btn:hover {
+  background: currentColor;
+  box-shadow: 0 0 24px currentColor;
+  transform: translateY(-2px);
+}
+.crisis-btn:hover .btn-glyph,
+.crisis-btn:hover { color: #04060a; }
+.btn-flood:hover     { box-shadow: 0 0 24px var(--cyan); }
+.btn-collision:hover { box-shadow: 0 0 24px var(--amber); }
+.btn-clear:hover     { box-shadow: 0 0 24px var(--magenta); }
+.crisis-btn:active { transform: translateY(0) scale(0.98); }
+
+/* responsive */
+@media (max-width: 900px) {
+  .stage { flex-direction: column; }
+  .hud { width: auto; }
+  .console-buttons { flex-direction: column; }
+}

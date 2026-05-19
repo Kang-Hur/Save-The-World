@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI DISASTER LOGISTICS // COMMAND CENTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ambient grid + scanline overlay -->
+  <div class="bg-grid"></div>
+  <div class="scanlines"></div>
+
+  <div class="command-center">
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <span class="brand-text">AEGIS<em>·LOGISTICS</em></span>
+      </div>
+      <div class="topbar-status">
+        <span class="status-dot"></span>
+        <span>SECTOR: CHANGI / TAMPINES</span>
+        <span class="divider">/</span>
+        <span id="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- ===== MAIN GRID: HUD + MAP ===== -->
+    <main class="stage">
+
+      <!-- TACTICAL MAP -->
+      <section class="tactical-map panel">
+        <div class="panel-header">
+          <h2>TACTICAL MAP</h2>
+          <span class="panel-tag">10×10 GRID</span>
+        </div>
+        <div class="map-frame">
+          <div id="grid" class="grid"></div>
+        </div>
+        <div class="map-legend">
+          <span><i class="lg lg-air"></i> Airport</span>
+          <span><i class="lg lg-depot"></i> Depot</span>
+          <span><i class="lg lg-hosp"></i> Hospital</span>
+          <span><i class="lg lg-block"></i> Obstacle</span>
+          <span><i class="lg lg-flood"></i> Flood</span>
+        </div>
+      </section>
+
+      <!-- COMMANDER HUD -->
+      <aside class="hud panel">
+        <div class="panel-header">
+          <h2>COMMANDER HUD</h2>
+          <span class="panel-tag">LIVE</span>
+        </div>
+
+        <div class="hud-readout">
+          <span class="hud-label">CALCULATION SPEED</span>
+          <span class="hud-value" id="calc-speed">— ms</span>
+        </div>
+        <div class="hud-readout">
+          <span class="hud-label">TOTAL ROUTE DISTANCE</span>
+          <span class="hud-value" id="route-distance">— units</span>
+        </div>
+        <div class="hud-readout">
+          <span class="hud-label">ACTIVE SUPPLY LEVEL</span>
+          <span class="hud-value" id="supply-level">— %</span>
+        </div>
+
+        <div class="hud-divider"></div>
+
+        <div class="hud-readout small">
+          <span class="hud-label">BLOCKED CELLS</span>
+          <span class="hud-value" id="blocked-count">0</span>
+        </div>
+        <div class="hud-readout small">
+          <span class="hud-label">FLOODED CELLS</span>
+          <span class="hud-value" id="flooded-count">0</span>
+        </div>
+
+        <div class="hud-footer">
+          <p>AWAITING PATHFINDING MODULE…</p>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- ===== CRISIS CONSOLE ===== -->
+    <footer class="crisis-console panel">
+      <span class="console-label">CRISIS CONSOLE</span>
+      <div class="console-buttons">
+        <button class="crisis-btn btn-flood" id="btn-flood">
+          <span class="btn-glyph">≋</span> MONSOON FLOOD
+        </button>
+        <button class="crisis-btn btn-collision" id="btn-collision">
+          <span class="btn-glyph">✕</span> EXPRESSWAY COLLISION
+        </button>
+        <button class="crisis-btn btn-clear" id="btn-clear">
+          <span class="btn-glyph">⟳</span> CLEAR ALL
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
